@@ -38,3 +38,18 @@ npm run dev
 - `POST /api/listings/:id/claim` (`NGO`) — Atomically claims an available unexpired listing via `claim_listing` RPC (`409` on conflict/expired).
 - `PATCH /api/listings/:id/collect` (`NGO`) — Atomically marks a claimed listing as collected via `collect_listing` RPC (`403` if not owned/claimed).
 - `GET /api/ngo/claims` (`NGO`) — Returns listings claimed by the authenticated NGO, newest first.
+
+### Notifications (`/api/notifications`)
+
+- `GET /api/notifications` (`KITCHEN`, `NGO`, `ADMIN`) — Lists the user's notifications, newest first, limit 50, with optional `?unread=true`.
+- `PATCH /api/notifications/read-all` (`KITCHEN`, `NGO`, `ADMIN`) — Marks all of the user's unread notifications as read.
+- `PATCH /api/notifications/:id/read` (`KITCHEN`, `NGO`, `ADMIN`) — Marks a single notification owned by the user as read (`404` if not found or owned by another user).
+
+### Impact & Admin (`/api/impact`, `/api/admin`)
+
+- `GET /api/impact` (`KITCHEN`, `NGO`, `ADMIN`) — Returns `meals_saved`, `completed_donations`, `active_listings`, and `claimed_pending`, scoped by role.
+- `GET /api/admin/listings` (`ADMIN`) — Returns all listings across the platform with kitchen and NGO names, optional `?status=` filter, newest first.
+
+### Scheduled Jobs (`supabase/cron.sql`)
+
+- `expire-listings` (`pg_cron`, every minute) — Marks `AVAILABLE` listings with `safe_until < now()` as `EXPIRED`.

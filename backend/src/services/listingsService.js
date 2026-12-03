@@ -1,7 +1,9 @@
 const { supabase } = require('../config/supabase');
 const { createHttpError } = require('../utils/httpError');
+const notificationService = require('./notificationService');
 
 const LISTING_WITH_KITCHEN_SELECT = '*, kitchen:profiles!kitchen_id(name, address)';
+const ADMIN_LISTING_SELECT = '*, kitchen:profiles!kitchen_id(name), ngo:profiles!claimed_by(name)';
 
 /**
  * Executes an atomic listing RPC and fetches the updated listing with kitchen info.
@@ -69,6 +71,8 @@ async function createListing(kitchenId, payload) {
   if (error) {
     throw createHttpError(500, error.message || 'Failed to create listing');
   }
+
+  await notificationService.notifyAllNgos(listing);
 
   return listing;
 }
@@ -147,14 +151,18 @@ async function getKitchenListings(kitchenId) {
 /**
  * Atomically claims an AVAILABLE unexpired listing for an NGO.
  */
-async function claimListing(listingId, ngoId) {
-  return runListingRpc({
+async function claimListing(listingId, ngoId, ngoName) {
+  const listing = await runListingRpc({
     rpcName: 'claim_listing',
     listingId,
     ngoId,
     failureStatus: 409,
     failureMessage: 'Already claimed or expired',
   });
+
+  await notificationService.notifyKitchenOfClaim(listing, ngoName);
+
+  return listing;
 }
 
 /**
@@ -187,6 +195,25 @@ async function getNgoClaims(ngoId) {
   return data;
 }
 
+/**
+ * Fetches all listings across the platform with kitchen and NGO names, newest first.
+ */
+async function getAdminListings(statusFilter) {
+  let query = supabase.from('listings').select(ADMIN_LISTING_SELECT);
+
+  if (statusFilter) {
+    query = query.eq('status', statusFilter);
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: false });
+
+  if (error) {
+    throw createHttpError(500, error.message || 'Failed to fetch admin listings');
+  }
+
+  return data;
+}
+
 module.exports = {
   createListing,
   getListings,
@@ -195,4 +222,5 @@ module.exports = {
   claimListing,
   collectListing,
   getNgoClaims,
+  getAdminListings,
 };

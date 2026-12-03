@@ -38,7 +38,7 @@ async function getKitchenListings(req, res, next) {
 
 async function claimListing(req, res, next) {
   try {
-    const listing = await listingsService.claimListing(req.params.id, req.user.id);
+    const listing = await listingsService.claimListing(req.params.id, req.user.id, req.user.name);
     return res.status(200).json({ listing });
   } catch (err) {
     return next(err);
@@ -63,6 +63,15 @@ async function getNgoClaims(req, res, next) {
   }
 }
 
+async function getAdminListings(req, res, next) {
+  try {
+    const listings = await listingsService.getAdminListings(req.query.status);
+    return res.status(200).json({ listings });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   createListing,
   getListings,
@@ -71,4 +80,5 @@ module.exports = {
   claimListing,
   collectListing,
   getNgoClaims,
+  getAdminListings,
 };
