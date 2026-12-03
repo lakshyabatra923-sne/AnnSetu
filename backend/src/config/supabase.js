@@ -2,16 +2,25 @@ const { createClient } = require('@supabase/supabase-js');
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables');
+if (!supabaseUrl || !supabaseServiceRoleKey || !supabaseAnonKey) {
+  throw new Error(
+    'Missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, or SUPABASE_ANON_KEY environment variables'
+  );
 }
 
-const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
+const clientOptions = {
   auth: {
     autoRefreshToken: false,
     persistSession: false,
   },
-});
+};
 
-module.exports = supabase;
+const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, clientOptions);
+const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, clientOptions);
+
+module.exports = {
+  supabase,
+  supabaseAuth,
+};
