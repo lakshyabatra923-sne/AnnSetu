@@ -8,7 +8,6 @@ import {
   Info,
   Loader2,
   ArrowRight,
-  UserPlus,
 } from 'lucide-react';
 import { RoleSelector } from './RoleSelector';
 import { PasswordInput } from './PasswordInput';
@@ -71,6 +70,7 @@ export function LoginForm({ onAuthenticated }) {
       setSelectedRole(queryRole);
     }
   }, [queryRole]);
+
   const [email, setEmail] = useState(() => getRememberedEmail());
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(() => Boolean(getRememberedEmail()));
@@ -180,29 +180,12 @@ export function LoginForm({ onAuthenticated }) {
     }
   };
 
-  const handleDemoKitchenPreview = () => {
-    const demoSession = {
-      user: {
-        id: 'kitchen-annapurna-001',
-        email: 'mess.admin@annapurahostel.org',
-        name: 'Annapurna Central Hostel Kitchen',
-      },
-      verifiedRole: USER_ROLES.KITCHEN_ADMIN,
-      isDemoMode: true,
-    };
-
-    if (onAuthenticated) {
-      onAuthenticated(demoSession);
-    }
-    navigate(ROUTES.KITCHEN_DASHBOARD);
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="w-full max-w-[490px]"
+      className="w-full max-w-[460px]"
     >
       {/* Form Header */}
       <div className="mb-6">
@@ -363,7 +346,7 @@ export function LoginForm({ onAuthenticated }) {
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Verifying credentials...</span>
+              <span>Signing in...</span>
             </>
           ) : (
             <>
@@ -375,62 +358,19 @@ export function LoginForm({ onAuthenticated }) {
             </>
           )}
         </motion.button>
-
-        {/* Explicit Demo Mode entry for Kitchen Portal when backend is disconnected */}
-        {!backendConnected && selectedRole === USER_ROLES.KITCHEN_ADMIN && (
-          <button
-            type="button"
-            onClick={handleDemoKitchenPreview}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#10B981]/40 bg-[#ECFDF5] px-4 py-2.5 text-xs font-semibold text-[#166534] transition-colors hover:bg-[#DCFCE7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]"
-          >
-            <span>Open Kitchen Portal (Demo Mode)</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        )}
       </form>
 
-      {/* Footer Links & Enlarged Registration Callout */}
-      <div className="mt-6 space-y-4 text-center">
-        <div className="rounded-2xl border border-[#166534]/20 bg-gradient-to-br from-[#ECFDF5] via-white to-[#DCFCE7]/50 p-6 text-left shadow-card">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#166534] text-white shadow-soft">
-              <UserPlus className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="font-heading text-lg font-bold text-[#052E16]">
-                New to Annsetu?
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">
-                Register your institutional kitchen or NGO to start donating or
-                collecting surplus meals.
-              </p>
-            </div>
-          </div>
-
+      {/* Footer Sign-Up Link & Security Trust Note */}
+      <div className="mt-6 space-y-3 text-center">
+        <p className="text-sm text-[#6B7280]">
+          New to Annsetu?{' '}
           <Link
             to={ROUTES.REGISTER}
-            className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#10B981] px-6 py-3 font-heading text-base font-bold text-[#052E16] shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#166534] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2"
+            className="font-semibold text-[#166534] transition-colors hover:text-[#052E16] hover:underline focus:outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-[#10B981]"
           >
-            <span>Create an account</span>
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            Create an account
           </Link>
-
-          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-[#166534]">
-            <Link
-              to={`${ROUTES.REGISTER}?role=kitchen`}
-              className="hover:text-[#052E16] hover:underline"
-            >
-              Register as Kitchen Admin
-            </Link>
-            <span className="text-gray-300" aria-hidden="true">•</span>
-            <Link
-              to={`${ROUTES.REGISTER}?role=ngo`}
-              className="hover:text-[#052E16] hover:underline"
-            >
-              Register as NGO Admin
-            </Link>
-          </div>
-        </div>
+        </p>
 
         <div className="inline-flex items-center justify-center gap-1.5 text-xs text-[#6B7280]">
           <ShieldCheck className="h-4 w-4 text-[#10B981]" aria-hidden="true" />

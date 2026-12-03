@@ -17,7 +17,7 @@ export function LoginPage({ onAuthenticated }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="min-h-screen w-full bg-[#F8FAF5] lg:grid lg:grid-cols-[44%_56%]"
+      className="min-h-screen w-full overflow-x-clip bg-[#F8FAF5] lg:grid lg:grid-cols-[55%_45%]"
     >
       {/* Left 55%: Branding & Visual Storytelling */}
       <BrandPanel />
