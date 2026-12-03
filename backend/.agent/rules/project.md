@@ -1,0 +1,13 @@
+# Backend rules
+- Stack: Node.js + Express (CommonJS) with folders in src/: config, middleware, routes, controllers, services, utils.
+- Database/Auth/Realtime: Supabase using @supabase/supabase-js. Validation: Zod.
+- Roles: KITCHEN, NGO, ADMIN. Listing statuses: AVAILABLE, CLAIMED, COLLECTED, EXPIRED.
+- Claims must be atomic: only succeed if status='AVAILABLE' and safe_until > now(); return 409 on conflict.
+- Multi-step database writes go in Postgres functions called with supabase.rpc.
+- Controllers stay thin; business logic goes in services/.
+- Never read or print the .env file. Keep .env.example updated with variable names only.
+- SUPABASE_SERVICE_ROLE_KEY is backend-only and must never be logged or committed.
+- Only KITCHEN and NGO can self-register; ADMIN is created manually.
+- Write all SQL into files under supabase/ and do NOT execute SQL yourself.
+- Keep README.md updated as features are added.
+- Do not build anything outside docs/requirements.md.
